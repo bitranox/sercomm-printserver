@@ -77,6 +77,25 @@ uv tool upgrade sercomm-printserver
 sercomm-printserver --help
 ```
 
+### Standalone executable (no Python needed)
+
+Each [GitHub release](https://github.com/bitranox/sercomm-printserver/releases) carries a
+single-file `sercomm-printserver` executable for x86_64 machines. Pick the one for your system:
+
+| File                                                   | Runs on                                                      |
+|--------------------------------------------------------|--------------------------------------------------------------|
+| `sercomm-printserver-<version>-linux-x86_64-glibc2.28` | Linux with glibc 2.28 or newer (Debian 10, RHEL 8 and later) |
+| `sercomm-printserver-<version>-linux-x86_64-glibc2.41` | Linux with glibc 2.41 or newer (Debian 13 trixie and later)  |
+| `sercomm-printserver-<version>-windows-x86_64.exe`     | Windows x86_64                                               |
+
+Check the download against the release's `SHA256SUMS` file, then run it:
+
+```bash
+sha256sum --ignore-missing -c SHA256SUMS
+chmod +x sercomm-printserver-*-linux-x86_64-glibc2.28
+./sercomm-printserver-*-linux-x86_64-glibc2.28 --help
+```
+
 ### Install as project dependency
 
 ```bash

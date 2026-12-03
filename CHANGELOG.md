@@ -6,6 +6,13 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+### Added
+
+- Releases attach standalone `sercomm-printserver` executables that need no Python: Linux
+  x86_64 for glibc 2.28 and newer, Linux x86_64 for glibc 2.41 (Debian trixie) and newer, and
+  Windows x86_64, plus a `SHA256SUMS` file. The file name says which system each runs on; see
+  "Standalone executable" in the README.
+
 ## [0.5.0] - 2026-11-27
 
 ### Added

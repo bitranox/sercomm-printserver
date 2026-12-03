@@ -44,6 +44,11 @@ system-dependencies-windows-pip = []
 system-dependencies-windows-choco = []
 os = ["ubuntu-latest", "windows-latest", "macos-latest"]
 
+[tool.bmk.nuitka]
+# Standalone executables compiled with Nuitka; make release attaches them.
+targets = ["windows-x86_64", "linux-x86_64-manylinux", "linux-x86_64-debian"]
+entry = "sercomm-printserver"
+
 [project.urls]
 Homepage = "https://github.com/bitranox/sercomm-printserver"
 Repository = "https://github.com/bitranox/sercomm-printserver.git"
