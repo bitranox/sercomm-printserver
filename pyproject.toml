@@ -12,7 +12,7 @@ dependencies = [
     # 6.4.2: validate_config, the check config --profile runs, refuses exactly what init() refuses.
     "lib_log_rich>=8.2.2",
     "python-dotenv>=1.2.4",
-    "lib_layered_config>=9.0.3",
+    "lib_layered_config>=9.0.4",
     "pydantic>=2.14.4",
     "orjson>=3.13.0",
     "ipscout>=2.5.4",
@@ -48,6 +48,7 @@ os = ["ubuntu-latest", "windows-latest", "macos-latest"]
 # Standalone executables compiled with Nuitka; make release attaches them.
 targets = ["windows-x86_64", "linux-x86_64-manylinux", "linux-x86_64-debian"]
 entry = "sercomm-printserver"
+nuitka-args = ["--include-package-data=sercomm_printserver"]
 
 [project.urls]
 Homepage = "https://github.com/bitranox/sercomm-printserver"
