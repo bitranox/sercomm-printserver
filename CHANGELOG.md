@@ -13,6 +13,10 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   Windows x86_64, plus a `SHA256SUMS` file. The file name says which system each runs on; see
   "Standalone executable" in the README.
 
+### Changed
+
+- Requires lib_layered_config 9.0.4 or newer, whose display adapter a compiled program can load.
+
 ## [0.5.0] - 2026-11-27
 
 ### Added
