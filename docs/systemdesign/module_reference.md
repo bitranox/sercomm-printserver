@@ -49,7 +49,7 @@ domain/        pure models and parsers: no I/O, logging or frameworks
 domain.
 
 **Runtime dependencies:** rich-click, click, lib_cli_exit_tools, lib_log_rich, python-dotenv,
-lib_layered_config, pydantic, orjson, ipscout. Python >= 3.10.
+lib_layered_config, pydantic, pydantic-core, ipscout. Python >= 3.10.
 
 ## Core Components
 
