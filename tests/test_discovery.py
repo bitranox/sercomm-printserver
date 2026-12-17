@@ -18,8 +18,6 @@ from sercomm_printserver.application.discovery import MAX_HOSTS, discover
 from sercomm_printserver.composition import build_testing
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
-
     from click.testing import CliRunner
 
     from sercomm_printserver.application.ports import HostScanner
@@ -112,14 +110,6 @@ class _GreetingServer:
                 if b"QUIT" in chunk:
                     break
         self.done.set()
-
-
-@pytest.fixture
-def closed_port() -> Iterator[int]:
-    probe = socket.create_server(("127.0.0.1", 0))
-    port: int = probe.getsockname()[1]
-    probe.close()
-    yield port
 
 
 @pytest.mark.parametrize("greeting", [b"220 Print Server Ready.\r\n", b"220 ProFTPD Server ready.\r\n"])

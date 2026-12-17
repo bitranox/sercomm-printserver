@@ -11,7 +11,7 @@ import traceback
 from typing import TYPE_CHECKING
 
 import pytest
-from fake_ftp_server import FakeFtpBehaviour, FakeFtpServer, closed_port
+from fake_ftp_server import FakeFtpBehaviour, FakeFtpServer
 
 from sercomm_printserver.adapters.ftp import FtpClient
 from sercomm_printserver.adapters.ftp.client import MAX_FILE_BYTES
@@ -269,10 +269,9 @@ def test_refusal_past_the_deadline_raises_device_unavailable() -> None:
     assert server.sessions == 0
 
 
-def test_nothing_listening_raises_device_unavailable_naming_the_address() -> None:
-    port = closed_port()
-    with pytest.raises(DeviceUnavailableError, match=f"127.0.0.1:{port}"):
-        _client().system_reply(_endpoint(port))
+def test_nothing_listening_raises_device_unavailable_naming_the_address(closed_port: int) -> None:
+    with pytest.raises(DeviceUnavailableError, match=f"127.0.0.1:{closed_port}"):
+        _client().system_reply(_endpoint(closed_port))
 
 
 def test_a_silent_device_times_out_without_any_retry() -> None:

@@ -4,8 +4,8 @@ On macOS a SYN to a port that is bound but not listening gets no reset at all, s
 connect hangs until its timeout; Linux and Windows refuse it. A fixture built that way to mean
 "a refusing port" therefore tests a timeout on the macOS CI cell, and an assertion loose enough
 to accept "could not be reached" hides that (it happened twice in this suite). A port nothing
-holds is refused everywhere: take one from ``fake_lpd_server.closed_port()``, which binds,
-reads the number and releases it.
+holds is refused everywhere: take one from the ``closed_port`` fixture or a
+``reserved_port.ReservedPort``, which keeps other tests off it without binding it.
 
 The rule, checked on every file in ``tests/`` by walking its syntax tree: a TCP socket (one
 created by ``socket.socket`` without ``SOCK_DGRAM``) that is bound must, in the same function,

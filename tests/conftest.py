@@ -22,6 +22,7 @@ import pytest
 import rich_click.rich_click
 from click.testing import CliRunner
 from lib_layered_config import Config
+from reserved_port import ReservedPort
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Mapping
@@ -111,6 +112,13 @@ def _restore_cli_config(snapshot: dict[str, object]) -> None:
     """Reapply a configuration snapshot captured by ``_snapshot_cli_config``."""
     for name, value in snapshot.items():
         setattr(lib_cli_exit_tools.config, name, value)
+
+
+@pytest.fixture
+def closed_port() -> Iterator[int]:
+    """Provide a loopback port that refuses every connect, reserved for the test until it ends."""
+    with ReservedPort() as reserved:
+        yield reserved.port
 
 
 @pytest.fixture

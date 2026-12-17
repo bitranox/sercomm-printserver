@@ -8,7 +8,7 @@ import tempfile
 from typing import IO, TYPE_CHECKING, NamedTuple
 
 import pytest
-from fake_lpd_server import FakeLpdServer, closed_port
+from fake_lpd_server import FakeLpdServer
 from print_sources import pipe_with
 
 from sercomm_printserver.adapters.lpd import LpdClient
@@ -98,17 +98,15 @@ def test_queue_state_on_a_silent_device_is_unavailable() -> None:
     assert bytes(server.received) == b"\x03L1\n"
 
 
-def test_a_refused_connection_is_unavailable_and_names_the_address() -> None:
-    port = closed_port()
-
-    with pytest.raises(DeviceUnavailableError, match=f"127.0.0.1:{port}"):
-        _client().queue_state(_endpoint(port), "L1", long_format=False)
+def test_a_refused_connection_is_unavailable_and_names_the_address(closed_port: int) -> None:
+    with pytest.raises(DeviceUnavailableError, match=f"127.0.0.1:{closed_port}"):
+        _client().queue_state(_endpoint(closed_port), "L1", long_format=False)
 
 
 @pytest.mark.parametrize("queue", ["", "L 1", "L1\n", "x" * 32, "L" + chr(0xE4) + "1"])
-def test_an_invalid_queue_name_is_refused_before_connecting(queue: str) -> None:
+def test_an_invalid_queue_name_is_refused_before_connecting(closed_port: int, queue: str) -> None:
     # A closed port: had the client connected, it would raise DeviceUnavailableError instead.
-    endpoint = _endpoint(closed_port())
+    endpoint = _endpoint(closed_port)
 
     with pytest.raises(ValueError, match="queue name") as state_error:
         _client().queue_state(endpoint, queue, long_format=False)
@@ -260,17 +258,17 @@ def test_submit_on_a_silent_device_is_unavailable() -> None:
     assert bytes(server.received) == b"\x02L1\n"
 
 
-def test_an_empty_job_is_refused_before_connecting() -> None:
+def test_an_empty_job_is_refused_before_connecting(closed_port: int) -> None:
     with pytest.raises(ValueError, match="at least one byte") as error:
-        _client().submit(_endpoint(closed_port()), "L1", PrintJob(data=b""))
+        _client().submit(_endpoint(closed_port), "L1", PrintJob(data=b""))
 
     assert type(error.value) is ValueError
 
 
 @pytest.mark.parametrize("number", [-1, 1000])
-def test_a_job_number_outside_0_to_999_is_refused(number: int) -> None:
+def test_a_job_number_outside_0_to_999_is_refused(closed_port: int, number: int) -> None:
     with pytest.raises(ValueError, match="outside 0-999"):
-        LpdClient(job_number=lambda: number).submit(_endpoint(closed_port()), "L1", _JOB)
+        LpdClient(job_number=lambda: number).submit(_endpoint(closed_port), "L1", _JOB)
 
 
 # Streaming sources ------------------------------------------------------------

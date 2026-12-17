@@ -11,7 +11,6 @@ import time
 from typing import TYPE_CHECKING
 
 import pytest
-from fake_lpd_server import closed_port
 from fake_raw_server import FakeRawServer, RawBehaviour
 from print_sources import pipe_with
 
@@ -152,12 +151,10 @@ def test_a_send_broken_after_one_byte_is_unconfirmed(total: int | None) -> None:
     assert "do not resend it blindly" in str(error)
 
 
-def test_a_refused_connection_is_unavailable_and_names_the_address() -> None:
-    port = closed_port()
-
+def test_a_refused_connection_is_unavailable_and_names_the_address(closed_port: int) -> None:
     started = time.monotonic()
-    with pytest.raises(DeviceUnavailableError, match=re.escape(f"127.0.0.1:{port} refused every connection")):
-        RawPrinter().send(_endpoint(), port, b"job")
+    with pytest.raises(DeviceUnavailableError, match=re.escape(f"127.0.0.1:{closed_port} refused every connection")):
+        RawPrinter().send(_endpoint(), closed_port, b"job")
     elapsed = time.monotonic() - started
 
     # The refusal is retried for a bounded window, then given up. Windows takes about 2 s to
@@ -166,13 +163,13 @@ def test_a_refused_connection_is_unavailable_and_names_the_address() -> None:
     assert elapsed < 9.0
 
 
-def test_a_port_that_keeps_refusing_points_at_a_restart() -> None:
+def test_a_port_that_keeps_refusing_points_at_a_restart(closed_port: int) -> None:
     # A PS301 RAW port can refuse every connect for minutes while the monitor shows the port
     # idle, so status cannot reveal it; the message is the only place the user learns that a
     # restart clears it. The full patient timeout: on Windows a refused connect takes about 2 s
     # to be reported, and a timeout below that turns the refusal into a plain TimeoutError.
     with pytest.raises(DeviceUnavailableError) as caught:
-        RawPrinter().send(_endpoint(), closed_port(), b"job")
+        RawPrinter().send(_endpoint(), closed_port, b"job")
 
     message = str(caught.value)
     assert "refused every connection for 3 s" in message
@@ -187,20 +184,19 @@ def _accept_one_job(listener: socket.socket, received: bytearray) -> None:
             received += chunk
 
 
-def test_a_port_that_refuses_for_a_moment_after_a_job_still_takes_the_next_one() -> None:
+def test_a_port_that_refuses_for_a_moment_after_a_job_still_takes_the_next_one(closed_port: int) -> None:
     # A PS301 RAW port refuses a new connect for about 1-2 s after the previous job closed. Here
     # the port refuses (nothing listens) until a listener opens on it 0.8 s later.
     received = bytearray()
-    port = closed_port()
 
     def listen_late() -> None:
         time.sleep(0.8)
-        with socket.create_server(("127.0.0.1", port)) as listener:
+        with socket.create_server(("127.0.0.1", closed_port)) as listener:
             _accept_one_job(listener, received)
 
     worker = threading.Thread(target=listen_late, daemon=True)
     worker.start()
-    RawPrinter().send(_endpoint(), port, b"second job")
+    RawPrinter().send(_endpoint(), closed_port, b"second job")
     worker.join(_PATIENT)
 
     assert bytes(received) == b"second job"
@@ -299,25 +295,24 @@ def test_a_port_that_accepts_is_reported_open_and_gets_no_data() -> None:
     assert server.received == b""
 
 
-def test_a_port_that_keeps_refusing_is_reported_closed() -> None:
+def test_a_port_that_keeps_refusing_is_reported_closed(closed_port: int) -> None:
     # The full patient timeout: Windows reports a refused connect only after about 2 s.
-    assert RawPrinter().accepts_connection(_endpoint(), closed_port()) is False
+    assert RawPrinter().accepts_connection(_endpoint(), closed_port) is False
 
 
-def test_a_port_that_refuses_for_a_moment_is_reported_open() -> None:
-    port = closed_port()
+def test_a_port_that_refuses_for_a_moment_is_reported_open(closed_port: int) -> None:
     accepted = threading.Event()
 
     def listen_late() -> None:
         time.sleep(0.8)
-        with socket.create_server(("127.0.0.1", port)) as listener:
+        with socket.create_server(("127.0.0.1", closed_port)) as listener:
             conn, _ = listener.accept()
             conn.close()
             accepted.set()
 
     worker = threading.Thread(target=listen_late, daemon=True)
     worker.start()
-    assert RawPrinter().accepts_connection(_endpoint(), port) is True
+    assert RawPrinter().accepts_connection(_endpoint(), closed_port) is True
     worker.join(_PATIENT)
     assert accepted.is_set()
 

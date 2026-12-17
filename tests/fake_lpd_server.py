@@ -182,11 +182,4 @@ class FakeLpdServer:
         return ack == b"\x00"
 
 
-def closed_port() -> int:
-    """Return a loopback port nothing listens on (bound, then released)."""
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-        probe.bind(("127.0.0.1", 0))
-        return int(probe.getsockname()[1])
-
-
-__all__ = ["FakeLpdServer", "closed_port"]
+__all__ = ["FakeLpdServer"]

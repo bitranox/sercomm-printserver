@@ -5,11 +5,12 @@ It mirrors what a PS301 (firmware 6022) was measured to do: banner ``220 Print S
 other unknown verb, active-mode data connections only (it connects back to the ``PORT`` address),
 and one connection at a time.
 
-It is deterministic by construction: it reserves its port in the constructor and binds and
-listens only when told to, so a test can make connects fail with ECONNREFUSED and then let one
-through without any sleep. Nothing is bound while it refuses: a socket that is bound but not
-listening makes Linux and Windows answer a connect with RST, but macOS leaves the SYN unanswered
-until the client times out, and a real device that is not listening has nothing bound either.
+It is deterministic by construction: it takes its port in the constructor and, with
+``listening=False``, only reserves it (:mod:`reserved_port`) and binds and listens when told to,
+so a test can make connects fail with ECONNREFUSED and then let one through without any sleep.
+Nothing is bound while it refuses: a socket that is bound but not listening makes Linux and
+Windows answer a connect with RST, but macOS leaves the SYN unanswered until the client times
+out, and a real device that is not listening has nothing bound either.
 """
 
 from __future__ import annotations
@@ -19,6 +20,8 @@ import socket
 import threading
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
+
+from reserved_port import ReservedPort
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -85,37 +88,31 @@ class FakeFtpServer:
         self.uploads: dict[str, bytes] = {}
         self.sessions = 0
         self._stopping = threading.Event()
-        self._listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self._listener.bind(("127.0.0.1", 0))
-        self.port: int = self._listener.getsockname()[1]
-        self._thread = threading.Thread(target=self._serve, name="fake-ftp", daemon=True)
-        self._listening = False
+        self._reserved = None if listening else ReservedPort()
+        self.port = 0 if self._reserved is None else self._reserved.port
+        self._thread: threading.Thread | None = None
         if listening:
             self.begin_listening()
-        else:
-            # Release the port and keep only its number until begin_listening binds it again.
-            self._listener.close()
 
     def begin_listening(self) -> None:
         """Start accepting connections; until then a connect is refused."""
-        if self._listening:
+        if self._thread is not None:
             return
-        if self._listener.fileno() == -1:
-            self._listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            self._listener.bind(("127.0.0.1", self.port))
-        self._listening = True
-        self._listener.listen(4)
+        listener = socket.create_server(("127.0.0.1", self.port), backlog=4)
+        self.port = listener.getsockname()[1]
+        self._thread = threading.Thread(target=self._serve, args=(listener,), name="fake-ftp", daemon=True)
         self._thread.start()
 
     def stop(self) -> None:
         """Stop the server thread and release the port."""
-        if self._listening:
+        if self._thread is not None:
             self._stopping.set()
             # accept() does not wake on close(); a throwaway connect lets the thread see the flag.
             with socket.create_connection(("127.0.0.1", self.port), timeout=_SAFETY_TIMEOUT):
                 pass
             self._thread.join(_SAFETY_TIMEOUT)
-        self._listener.close()
+        if self._reserved is not None:
+            self._reserved.close()
 
     def __enter__(self) -> FakeFtpServer:
         return self
@@ -128,17 +125,18 @@ class FakeFtpServer:
     ) -> None:
         self.stop()
 
-    def _serve(self) -> None:
-        while True:
-            conn, _address = self._listener.accept()
-            with conn:
-                if self._stopping.is_set():
-                    return
-                conn.settimeout(_SAFETY_TIMEOUT)
-                self.sessions += 1
-                # A client that resets the connection ends only its own session, as on the device.
-                with contextlib.suppress(OSError):
-                    self._handle(_Session(conn))
+    def _serve(self, listener: socket.socket) -> None:
+        with listener:
+            while True:
+                conn, _address = listener.accept()
+                with conn:
+                    if self._stopping.is_set():
+                        return
+                    conn.settimeout(_SAFETY_TIMEOUT)
+                    self.sessions += 1
+                    # A client that resets the connection ends only its own session, as on the device.
+                    with contextlib.suppress(OSError):
+                        self._handle(_Session(conn))
 
     def _handle(self, session: _Session) -> None:
         if not self.behaviour.send_banner:
@@ -255,16 +253,4 @@ class FakeFtpServer:
         return socket.create_connection(session.data_address, timeout=_SAFETY_TIMEOUT)
 
 
-def closed_port() -> int:
-    """Return a loopback port that nothing listens on.
-
-    Returns:
-        A port number that was free a moment ago.
-    """
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-        probe.bind(("127.0.0.1", 0))
-        port: int = probe.getsockname()[1]
-    return port
-
-
-__all__ = ["DEVICE_ACTIONS", "FakeFtpBehaviour", "FakeFtpServer", "closed_port"]
+__all__ = ["DEVICE_ACTIONS", "FakeFtpBehaviour", "FakeFtpServer"]

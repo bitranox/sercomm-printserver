@@ -6,7 +6,6 @@ import re
 from typing import TYPE_CHECKING
 
 import pytest
-from fake_lpd_server import closed_port
 from fake_telnet_server import GREETING, IDLE_MONITOR, FakeTelnetServer, TelnetBehaviour
 
 from sercomm_printserver.adapters.telnet import TelnetClient
@@ -128,14 +127,15 @@ def test_the_cap_counts_the_greeting_too() -> None:
         TelnetClient(max_response_bytes=16).monitor(_endpoint(server))
 
 
-def test_a_refused_connection_is_unavailable_and_names_the_address() -> None:
+def test_a_refused_connection_is_unavailable_and_names_the_address(closed_port: int) -> None:
     # A port nothing holds is refused on every OS; a bound-but-not-listening one times out on
     # macOS. The cause check keeps a timeout, which also reads "could not be reached", from
     # passing. The patient timeout covers Windows, which reports a refusal after about 2 s.
-    port = closed_port()
-    endpoint = DeviceEndpoint(host="127.0.0.1", telnet_port=port, timeout=_PATIENT)
+    endpoint = DeviceEndpoint(host="127.0.0.1", telnet_port=closed_port, timeout=_PATIENT)
 
-    with pytest.raises(DeviceUnavailableError, match=re.escape(f"127.0.0.1:{port} could not be reached")) as caught:
+    with pytest.raises(
+        DeviceUnavailableError, match=re.escape(f"127.0.0.1:{closed_port} could not be reached")
+    ) as caught:
         TelnetClient().monitor(endpoint)
 
     assert isinstance(caught.value.__cause__, ConnectionRefusedError)

@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-from fake_lpd_server import closed_port
 from fake_raw_server import FakeRawServer, RawBehaviour
 
 from sercomm_printserver.adapters.cli import root as cli_root
@@ -89,8 +88,10 @@ def test_a_reset_after_the_whole_job_arrived_exits_110_not_69(cli_runner: CliRun
     assert _envelope(result)["error"] == "DeliveryUnconfirmedError"
 
 
-def test_a_refused_connection_sends_nothing_and_exits_69(cli_runner: CliRunner, device: FakeDevice) -> None:
-    result = cli_runner.invoke(cli_root.cli, _PRINT_RAW, obj=_services(device, closed_port()), input=b"job")
+def test_a_refused_connection_sends_nothing_and_exits_69(
+    cli_runner: CliRunner, device: FakeDevice, closed_port: int
+) -> None:
+    result = cli_runner.invoke(cli_root.cli, _PRINT_RAW, obj=_services(device, closed_port), input=b"job")
 
     assert result.exit_code == 69, result.output
     assert _envelope(result)["error"] == "DeviceUnavailableError"
