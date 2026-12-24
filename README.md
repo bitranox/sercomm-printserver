@@ -80,6 +80,8 @@ The repository ships a skill that lets Claude Code operate these devices:
 - [Device notes](https://github.com/bitranox/sercomm-printserver/blob/main/docs/Manual-PS301.md) (German): models, firmware versions, protocols
 - [CONFIG keys](https://github.com/bitranox/sercomm-printserver/blob/main/docs/config-keys.md) of the devices
 - [Changelog](https://github.com/bitranox/sercomm-printserver/blob/main/CHANGELOG.md)
+- [AI stance](https://github.com/bitranox/sercomm-printserver/blob/main/ai-stance.md)
+- [AI transparency](https://github.com/bitranox/sercomm-printserver/blob/main/ai-transparency.md)
 - [Contributing](https://github.com/bitranox/sercomm-printserver/blob/main/CONTRIBUTING.md), [development](https://github.com/bitranox/sercomm-printserver/blob/main/DEVELOPMENT.md) and the
   [module reference](https://github.com/bitranox/sercomm-printserver/blob/main/docs/systemdesign/module_reference.md)
 

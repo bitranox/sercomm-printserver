@@ -6,6 +6,11 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+### Documentation
+
+- The README links `ai-stance.md` and `ai-transparency.md`. `ai-transparency.md` describes the
+  current checks: the review by hand, the local gate, the nightly CI and both end-to-end suites.
+
 ## [0.6.3] - 2026-12-24
 
 ### Documentation
