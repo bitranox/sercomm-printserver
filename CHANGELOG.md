@@ -6,6 +6,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-24
+
 ### Documentation
 
 - The README links `ai-stance.md` and `ai-transparency.md`. `ai-transparency.md` describes the
