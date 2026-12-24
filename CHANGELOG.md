@@ -6,6 +6,20 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+### Documentation
+
+- The README is short: why, uses, quick start. The command line reference moved to `docs/usage.md`
+  and lists every command, option, default and exit code; `INSTALL.md` installs with uv only and
+  covers the standalone executables.
+- The install commands exempt the project's own libraries from the cooldown; without that uv
+  installed an older release without a word.
+- Corrected: `config` does not check `[device]`, only the device commands exit 78 for a bad value;
+  the `sudo` examples pass the full path of the program; `docs/python-api.md` describes the
+  `RawPrinter`, `DSI_RAW_PORTS`, `AddressHolder` and `MacAddress` exports. The shipped skill has the
+  same cooldown and `sudo` corrections.
+- The docs name the supported Python versions as `pyproject.toml` declares them. A dead link to the
+  Perle documentation is removed from `docs/Manual-PS301.md`.
+
 ### Changed
 
 - Runtime floor raised: `lib_layered_config>=9.2.0`, `ipscout>=2.5.7`.

@@ -161,10 +161,10 @@ Deploy bundled default configuration to platform-specific directories.
 sercomm-printserver config-deploy --target user
 
 # Deploy to system-wide location (requires privileges)
-sudo sercomm-printserver config-deploy --target app
+sudo "$(command -v sercomm-printserver)" config-deploy --target app
 
 # Deploy host-specific configuration
-sudo sercomm-printserver config-deploy --target host
+sudo "$(command -v sercomm-printserver)" config-deploy --target host
 
 # Deploy to multiple locations at once
 sercomm-printserver config-deploy --target user --target host
@@ -179,6 +179,9 @@ sercomm-printserver config-deploy --target user --profile production
 sercomm-printserver config-deploy --target user --profile production --force
 ```
 
+`sudo` does not search `~/.local/bin`, where uv installs the program; `"$(command -v ...)"` hands it
+the full path.
+
 Every target receives `config.toml` plus `config.d/40-layered-config.toml`, `config.d/50-device.toml`
 and `config.d/90-logging.toml` (the host target writes `hosts/{hostname}.toml` and
 `hosts/{hostname}.d/`). With `--force`, a file whose content differs from the bundled one is
@@ -192,10 +195,10 @@ To deploy user-level configuration for a different user account, use `sudo -u`:
 
 ```bash
 # Deploy user config for 'serviceaccount' user
-sudo -u serviceaccount sercomm-printserver config-deploy --target user
+sudo -u serviceaccount "$(command -v sercomm-printserver)" config-deploy --target user
 
 # Deploy with a specific profile
-sudo -u serviceaccount sercomm-printserver config-deploy --target user --profile production
+sudo -u serviceaccount "$(command -v sercomm-printserver)" config-deploy --target user --profile production
 
 # The config will be created at that user's home directory:
 # /home/serviceaccount/.config/sercomm-printserver/config.toml
@@ -203,6 +206,8 @@ sudo -u serviceaccount sercomm-printserver config-deploy --target user --profile
 
 **Important notes:**
 
+- That account must be able to run the program. A program installed below your home directory often
+  is not readable for it; install it for that account then
 - Using `sudo` alone (without `-u`) deploys to root's home directory, not the target user's
 - Always use `sudo -u <username>` when deploying for service accounts or other users
 - Files are created with ownership of the target user (correct behavior)
@@ -212,13 +217,13 @@ sudo -u serviceaccount sercomm-printserver config-deploy --target user --profile
 
 ```bash
 # System admin deploying app-wide config (all users)
-sudo sercomm-printserver config-deploy --target app
+sudo "$(command -v sercomm-printserver)" config-deploy --target app
 
 # System admin deploying for a service account
-sudo -u myservice sercomm-printserver config-deploy --target user
+sudo -u myservice "$(command -v sercomm-printserver)" config-deploy --target user
 
 # System admin deploying host-specific config
-sudo sercomm-printserver config-deploy --target host
+sudo "$(command -v sercomm-printserver)" config-deploy --target host
 
 # Regular user deploying their own config (no sudo needed)
 sercomm-printserver config-deploy --target user
@@ -463,8 +468,9 @@ CLI talks to. Every key ships empty or at its default, so nothing is contacted u
 | `timeout`       | float, 0 < x <= 600 | `10.0`  | `SERCOMM_PRINTSERVER___DEVICE__TIMEOUT`       | Network timeout for one operation, in seconds                                                            |
 | `raw_port_base` | integer, 1-65535    | `9100`  | `SERCOMM_PRINTSERVER___DEVICE__RAW_PORT_BASE` | RAW (direct socket) port of logical printer L1; L2 and L3 use the next two, L4..L8 have none             |
 
-An unknown key or an invalid value is refused: every command that reads the configuration
-(`config` and the device commands) exits 78 with `Error: device.<key>: <reason>`.
+An unknown key or an invalid value is refused by every command that talks to a device (`discover`
+uses no setting of this section): exit 78 with `Error: invalid device settings: device.<key>: <reason>`.
+`config` does not check this section; it shows the value as it was read.
 
 In a `.env` file the prefix is dropped:
 

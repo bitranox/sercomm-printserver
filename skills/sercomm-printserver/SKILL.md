@@ -15,14 +15,12 @@ uvx sercomm-printserver --help     # or: uv tool install sercomm-printserver
 ```
 
 With a supply-chain cooldown (`--exclude-newer "7 days"`), also exempt the tool and its own
-libraries, or uv finds no release for the first week after each one ("No solution found"). This
-form runs (the same flags work on `uv tool install`):
+libraries. Otherwise uv installs an older release without saying so for as long as the newest one, or
+a library version it needs, is younger than the cooldown (with a pinned version it ends in "No
+solution found"). This form runs (the same flags work on `uv tool install`):
 
 ```bash
-uvx --exclude-newer "7 days" --exclude-newer-package sercomm-printserver=false \
-    --exclude-newer-package ipscout=false --exclude-newer-package lib-log-rich=false \
-    --exclude-newer-package lib-layered-config=false --exclude-newer-package lib-cli-exit-tools=false \
-    sercomm-printserver --help
+uvx --managed-python --python 3.15 --exclude-newer "7 days" --exclude-newer-package "sercomm-printserver=false" --exclude-newer-package "ipscout=false" --exclude-newer-package "lib-log-rich=false" --exclude-newer-package "lib-layered-config=false" --exclude-newer-package "lib-cli-exit-tools=false" sercomm-printserver --help
 ```
 
 Run `sercomm-printserver <command> --help` for every option; this page gives what `--help`
@@ -294,6 +292,8 @@ The device answers any IP this host maps to its MAC. `arp` writes that static AR
 to the device at the borrowed address, and removes the entry again in every case. It needs root
 on Linux (or both `CAP_NET_ADMIN`, to write the entry, and `CAP_NET_RAW`, to send the ARP request
 that checks the address is free), root on macOS, Administrator on Windows (exit 13 without).
+`sudo` does not search `~/.local/bin`, where uv installs the tool, so call
+`sudo "$(command -v sercomm-printserver)" arp ...`.
 
 - `--ip` must be provably FREE, or held by the device itself (as when DHCP gave it back its old
   address), and inside one of this host's subnets (the entry is not a route).

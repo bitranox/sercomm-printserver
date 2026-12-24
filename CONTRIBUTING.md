@@ -39,7 +39,7 @@ Thanks for helping improve **sercomm_printserver**. The sections below summarise
 Before opening a PR, confirm the following:
 
 - [ ] `make test` passes locally.
-- [ ] Relevant documentation (`README.md`, `DEVELOPMENT.md`, `docs/systemdesign/*`) is updated.
+- [ ] Relevant documentation (`README.md`, `INSTALL.md`, `CONFIG.md`, `DEVELOPMENT.md`, `docs/*`, `skills/*`) is updated.
 - [ ] No generated artefacts or virtual environments are committed.
 - [ ] Version bumps, when required, are made with `make bump-patch` / `bump-minor` / `bump-major`, which update `pyproject.toml`, `CHANGELOG.md` and `src/sercomm_printserver/__init__conf__.py` together.
 

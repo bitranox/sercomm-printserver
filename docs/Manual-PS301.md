@@ -410,7 +410,6 @@ Nicht heruntergeladen:
 ## Quellen
 
 - TRENDnet: https://download.trendnet.com/TE-310/ und https://download.trendnet.com/TE-360/
-- Perle Dokumentation: https://www.perle.com/support_services/documentation_pdfs/
 - Perle Knowledge Base IOPRINT+: https://help.perle.com/?c=51
 - TRENDnet TE100-P1P / TEW-P1U1P: https://downloads.trendnet.com/TE100-P1P/ und
   https://downloads.trendnet.com/TEW-P1U1P/

@@ -76,7 +76,7 @@ device has it back. Never point it at a production device.
 
 ### Wedge Probe
 
-`scripts/ps301_wedge_probe.py` reproduces the RAW-port wedge (see "A wedged port" in the README)
+`scripts/ps301_wedge_probe.py` reproduces the RAW-port wedge (see [A wedged port](docs/usage.md#a-wedged-port))
 on a real device and measures whether the serial drain wait of `print raw` prevents it. Each round
 runs one trial with the drain wait and one that closes at once, appends every trial to a JSONL
 log, and restarts the device after a wedge. The job prints on every trial, so the script refuses
@@ -100,6 +100,15 @@ offline in `tests/test_wedge_probe.py`.
   (`sercomm-printserver`); `[project.scripts]` in `pyproject.toml` registers it together
   with `sercomm_printserver`.
 
+## Dependencies and Supply Chain
+
+- The project supports Python 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15. Runtime and dev dependencies are
+  declared with lower bounds (`>=`) in `pyproject.toml`.
+- The committed `uv.lock` pins every package, transitive ones included, to one version and the
+  hashes of its files. `exclude-newer` under `[tool.uv]` keeps releases younger than the cooldown out
+  of the lock. CI installs from the lock; only its nightly run resolves afresh.
+- To run exactly the locked tree: `uv sync --locked`, then `uv run sercomm-printserver --help`.
+
 ## Dependency Auditing
 
 - `make test` runs `pip-audit` against the project environment. If it reports a vulnerability,
@@ -115,8 +124,8 @@ The GitHub Actions workflows under `.github/workflows/` are distributed from the
   version listed in the `pyproject.toml` classifiers and on macOS for the newest of them, verify
   the pipx and uv installs and run the notebooks.
 - `default_release_public.yml` -- on a `v*` tag, builds the artifacts and publishes them to
-  PyPI, with the `PYPI_API_TOKEN` secret when it is set and otherwise through a PyPI Trusted
-  Publisher (OIDC).
+  PyPI through a PyPI Trusted Publisher (OIDC). There is no other way: the workflow stops when a
+  `PYPI_API_TOKEN` secret still exists.
 
 To publish a release:
 

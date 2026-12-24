@@ -2,7 +2,7 @@
 
 `sercomm-printserver` is a command line tool and a typed Python library. This page is the reference
 for the library: how to reach a print server, read it, change it, print through it, and test your own
-code without one. The command line tool is described in the [README](../README.md).
+code without one. The command line tool is described in [usage.md](usage.md).
 
 Every name on this page can be imported from `sercomm_printserver`, unless a section names another
 module. That package's `__all__` is the public surface.
@@ -25,12 +25,14 @@ module. That package's `__all__` is the public surface.
 
 ## Install and import
 
-Python 3.10 or newer.
+Python 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15.
 
 ```bash
-uv add sercomm-printserver          # into a uv project
-pip install sercomm-printserver     # or with pip
+uv add sercomm-printserver
 ```
+
+The [installation page](../INSTALL.md#use-sercomm-printserver-as-a-library) shows how to set up a new
+project with a cooldown for young releases.
 
 The distribution is `sercomm-printserver`; the import package is `sercomm_printserver`:
 
@@ -85,6 +87,14 @@ assert raw_port_of(3, RawPortRow.DSI, raw_port_base=9100) == 4030
 found = raw_printer_at(4020, raw_port_base=9100)  # which printer a port belongs to
 assert (found.logical_printer, found.row) == (2, RawPortRow.DSI)
 ```
+
+| Name                                                  | Returns                         | Meaning                                                                                      |
+|-------------------------------------------------------|---------------------------------|----------------------------------------------------------------------------------------------|
+| `raw_port_of(logical_printer, row, *, raw_port_base)` | `int`                           | the RAW port of printer 1 to 3; `ValueError` for any other printer and for a port past 65535 |
+| `raw_printer_at(port, *, raw_port_base)`              | `RawPrinter \| None`            | the printer a port belongs to; `None` when it is in neither row                              |
+| `raw_port_rows(firmware_version)`                     | `frozenset[RawPortRow] \| None` | the rows that firmware opens; `None` when it was never measured                              |
+| `RawPrinter`                                          |                                 | frozen dataclass with `logical_printer` (1 to 3) and `row`                                   |
+| `DSI_RAW_PORTS`                                       |                                 | the tuple `(4010, 4020, 4030)`                                                               |
 
 `timeout` bounds each connect, each send and each wait for a reply. It does not bound a whole
 operation: a restart wait has its own limit of 120 s, and a verified print takes its own `timeout`
@@ -577,6 +587,13 @@ The module `arp_trick` does that and removes the entry again in every case.
 - `endpoint` carries the login, password and timeouts; its host is replaced by `ip`.
 - `mac` takes any common spelling (colons, dashes, none, Cisco dots); `normalise_mac(mac)` gives the
   form the package uses, `00:c0:02:12:34:56`.
+
+- `MacAddress` is the type of a MAC in that form. `normalise_mac` returns it and raises `ValueError`
+  for anything that is not a MAC address.
+
+A table answers the question who holds an address with an `AddressHolder`: `mac` (`None` when nobody
+answered) and `method`, `LookupMethod.ACTIVE` for an ARP request or `LookupMethod.CACHE` for this
+host's cache. Its `is_known_free` is true only when an ARP request got no answer.
 
 Before it borrows `ip` the trick asks who holds it, and refuses (`ValueError`) when another MAC does.
 It also refuses with `UnverifiedAddressError` when this host could not send an ARP request and its

@@ -9,7 +9,7 @@ Describes the modules as they are in the source tree (the version is `[project].
 
 **Repository:** https://github.com/bitranox/sercomm-printserver
 **Documentation:** README.md, INSTALL.md, CONFIG.md, DEVELOPMENT.md, CONTRIBUTING.md, CHANGELOG.md,
-docs/python-api.md (library reference)
+docs/usage.md (command line reference), docs/python-api.md (library reference)
 **Device notes:** docs/Manual-PS301.md, docs/config-keys.md, docs/adr/0001-memory-adapters-in-src.md
 **Public API:** src/sercomm_printserver/__init__.py (`__all__`; every name resolving is checked by tests/test_public_api.py)
 
@@ -49,7 +49,7 @@ domain/        pure models and parsers: no I/O, logging or frameworks
 domain.
 
 **Runtime dependencies:** rich-click, click, lib_cli_exit_tools, lib_log_rich, python-dotenv,
-lib_layered_config, pydantic, pydantic-core, ipscout. Python >= 3.10.
+lib_layered_config, pydantic, pydantic-core, ipscout. Python 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15.
 
 ## Core Components
 
@@ -148,58 +148,58 @@ takes `--network`, the `arp` commands `--mac`, `--ip` and `--interface` (`assign
 `--netmask`, `--gateway`). Changing commands need `--yes`, and `password clear`, `store-ip`,
 `factory-default` and `arp factory-reset` also `--confirm-name`.
 
-| Command                    | Purpose                                                                                       |
-|----------------------------|-----------------------------------------------------------------------------------------------|
-| `info`                     | Print package metadata                                                                        |
-| `config`                   | Display the merged configuration                                                              |
-| `config-deploy`            | Deploy default configuration to app/host/user directories                                     |
-| `config-generate-examples` | Write example configuration files                                                             |
-| `discover`                 | Find print servers by FTP greeting (`--network CIDR`, repeatable)                             |
-| `firmware`                 | Firmware version (FTP SYST; PSINF when SYST garbles it, as on 6A10)                           |
-| `device-info`              | PSINF self-description: names, MAC, firmware, addresses                                       |
-| `status`                   | Per-port state and printer status (Telnet monitor)                                            |
-| `queue [QUEUE]`            | LPD queue state of L1..L8 (default L1); sends no print data                                   |
-| `device-config show`       | Show the whole CONFIG                                                                         |
-| `device-config get`        | One parameter by token (`IP_ADDR`) or line number (`4000`)                                    |
-| `device-config set`        | Change `KEY=VALUE` parameters; shows the diff, writes with `--yes`                            |
-| `device-config export`     | Save CONFIG exactly as the device sends it                                                    |
-| `device-config import`     | Write an exported CONFIG; shows the diff, writes with `--yes`                                 |
-| `reset`                    | Restart and wait until the device answers again (`--no-wait`)                                 |
-| `password set`             | Set the login password from `--from-file` or a hidden prompt                                  |
-| `password clear`           | Clear the login password (PASSRESET)                                                          |
-| `store-ip`                 | Store the current address as static IP (SETIP)                                                |
-| `factory-default`          | Restore factory settings (stored IP 0.0.0.0 with DHCP on, name empty)                         |
-| `print lpd QUEUE SOURCE`   | Send a file or stdin to an LPD queue (`--job-name`)                                           |
-| `print raw PRINTER SOURCE` | Send a file or stdin to the RAW port of logical printer 1..3 (`--verify`, `--verify-timeout`) |
-| `check`                    | Tell wedged ports from busy ones; restart with `--reset --yes`                                |
-| `arp reach`                | Read the identity of the device behind `--mac` at borrowed `--ip`                             |
-| `arp assign-ip`            | Store `--ip` as static address (DHCP off) and restart there                                   |
-| `arp factory-reset`        | Restore factory settings of the device behind `--mac`                                         |
+| Command                    | Purpose                                                                                                |
+|----------------------------|--------------------------------------------------------------------------------------------------------|
+| `info`                     | Print package metadata                                                                                 |
+| `config`                   | Display the merged configuration                                                                       |
+| `config-deploy`            | Deploy default configuration to app/host/user directories                                              |
+| `config-generate-examples` | Write example configuration files                                                                      |
+| `discover`                 | Find print servers by FTP greeting (`--network CIDR`, repeatable)                                      |
+| `firmware`                 | Firmware version (FTP SYST; PSINF when SYST garbles it, as on 6A10)                                    |
+| `device-info`              | PSINF self-description: names, MAC, firmware, addresses                                                |
+| `status`                   | Per-port state and printer status (Telnet monitor)                                                     |
+| `queue [QUEUE]`            | LPD queue state of L1..L8 (default L1); sends no print data                                            |
+| `device-config show`       | Show the whole CONFIG                                                                                  |
+| `device-config get`        | One parameter by token (`IP_ADDR`) or line number (`4000`)                                             |
+| `device-config set`        | Change `KEY=VALUE` parameters; shows the diff, writes with `--yes`                                     |
+| `device-config export`     | Save CONFIG exactly as the device sends it                                                             |
+| `device-config import`     | Write an exported CONFIG; shows the diff, writes with `--yes`                                          |
+| `reset`                    | Restart and wait until the device answers again (`--no-wait`)                                          |
+| `password set`             | Set the login password from `--from-file` or a hidden prompt                                           |
+| `password clear`           | Clear the login password (PASSRESET)                                                                   |
+| `store-ip`                 | Store the current address as static IP (SETIP)                                                         |
+| `factory-default`          | Restore factory settings (stored IP 0.0.0.0 with DHCP on, name empty)                                  |
+| `print lpd QUEUE SOURCE`   | Send a file or stdin to an LPD queue (`--job-name`)                                                    |
+| `print raw PRINTER SOURCE` | Send a file or stdin to the RAW port of logical printer 1..3 (`--row`, `--verify`, `--verify-timeout`) |
+| `check`                    | Tell wedged ports from busy ones; restart with `--reset --yes`                                         |
+| `arp reach`                | Read the identity of the device behind `--mac` at borrowed `--ip`                                      |
+| `arp assign-ip`            | Store `--ip` as static address (DHCP off) and restart there                                            |
+| `arp factory-reset`        | Restore factory settings of the device behind `--mac`                                                  |
 
 ## Exit Codes
 
 `ExitCode` in `adapters/cli/exit_codes.py`; device commands map errors through `exit_code_for`
 in `adapters/cli/commands/_device.py` (first match wins, anything else exits 1).
 
-| Code | Name                   | Raised for                                                                                                                                               |
-|------|------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 0    | `SUCCESS`              | Command completed                                                                                                                                        |
-| 1    | `GENERAL_ERROR`        | `NeighborTableError`, or any unmapped failure                                                                                                            |
-| 2    | `FILE_NOT_FOUND`       | click's usage error (bad option or missing argument); no command raises it                                                                               |
-| 3    | `PORT_WEDGED`          | `check` found a wedged port (with `--reset`: still wedged after the restart); not an exception                                                           |
-| 13   | `PERMISSION_DENIED`    | `HostPrivilegeError` (no right to change the ARP table), `UnverifiedAddressError` (no ARP request possible, cache knows nothing); config-deploy refusals |
-| 22   | `INVALID_ARGUMENT`     | `ValueError`, including `ConfigFormatError`; config section not found                                                                                    |
-| 65   | `PRINT_SOURCE_CHANGED` | `PrintSourceChangedError`: a file changed size while `print lpd` sent it; the job was left unterminated                                                  |
-| 69   | `DEVICE_UNAVAILABLE`   | `DeviceUnavailableError`: refused, timed out, no route                                                                                                   |
-| 74   | `SPOOL_FAILED`         | `SpoolError`: `print lpd` could not spool a pipe to a temporary file; nothing was sent                                                                   |
-| 75   | `PORT_BUSY`            | `PortBusyError`: `print raw --verify` found the port busy until the deadline and sent nothing                                                            |
-| 76   | `PROTOCOL_ERROR`       | `DeviceResponseError`: the device answered in an unexpected form                                                                                         |
-| 77   | `REFUSED`              | `ConfirmationRequiredError`, `AuthenticationRequiredError`                                                                                               |
-| 78   | `CONFIG_ERROR`         | `ConfigurationError`: configuration missing, not loadable or invalid                                                                                     |
-| 110  | `TIMEOUT`              | `JobNotDrainedError`: `print raw --verify` sent the data and the port was not read as idle                                                               |
-| 130  | `SIGNAL_INT`           | SIGINT (translated by lib_cli_exit_tools)                                                                                                                |
-| 141  | `BROKEN_PIPE`          | Output pipe closed                                                                                                                                       |
-| 143  | `SIGNAL_TERM`          | SIGTERM                                                                                                                                                  |
+| Code | Name                   | Raised for                                                                                                                                                                         |
+|------|------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 0    | `SUCCESS`              | Command completed                                                                                                                                                                  |
+| 1    | `GENERAL_ERROR`        | `NeighborTableError`, or any unmapped failure                                                                                                                                      |
+| 2    | `FILE_NOT_FOUND`       | click's usage error (bad option or missing argument); no command raises it                                                                                                         |
+| 3    | `PORT_WEDGED`          | `check` found a wedged port (with `--reset`: still wedged after the restart); not an exception                                                                                     |
+| 13   | `PERMISSION_DENIED`    | `HostPrivilegeError` (no right to change the ARP table), `UnverifiedAddressError` (no ARP request possible, cache knows nothing); config-deploy refusals                           |
+| 22   | `INVALID_ARGUMENT`     | `ValueError`, including `ConfigFormatError`; config section not found                                                                                                              |
+| 65   | `PRINT_SOURCE_CHANGED` | `PrintSourceChangedError`: a file changed size while `print lpd` sent it; the job was left unterminated                                                                            |
+| 69   | `DEVICE_UNAVAILABLE`   | `DeviceUnavailableError`: refused, timed out, no route                                                                                                                             |
+| 74   | `SPOOL_FAILED`         | `SpoolError`: `print lpd` could not spool a pipe to a temporary file; nothing was sent                                                                                             |
+| 75   | `PORT_BUSY`            | `PortBusyError`: `print raw --verify` found the port busy until the deadline and sent nothing                                                                                      |
+| 76   | `PROTOCOL_ERROR`       | `DeviceResponseError`: the device answered in an unexpected form                                                                                                                   |
+| 77   | `REFUSED`              | `ConfirmationRequiredError`, `AuthenticationRequiredError`                                                                                                                         |
+| 78   | `CONFIG_ERROR`         | `ConfigurationError`: configuration missing, not loadable or invalid                                                                                                               |
+| 110  | `TIMEOUT`              | `JobNotDrainedError`: `print raw --verify` sent the data and the port was not read as idle; `DeliveryUnconfirmedError`: `print raw` lost the connection after the device took data |
+| 130  | `SIGNAL_INT`           | SIGINT (translated by lib_cli_exit_tools)                                                                                                                                          |
+| 141  | `BROKEN_PIPE`          | Output pipe closed                                                                                                                                                                 |
+| 143  | `SIGNAL_TERM`          | SIGTERM                                                                                                                                                                            |
 
 ## Implementation Details
 
