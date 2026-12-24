@@ -9,7 +9,9 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 ### Documentation
 
 - The README links `ai-stance.md` and `ai-transparency.md`. `ai-transparency.md` describes the
-  current checks: the review by hand, the local gate, the nightly CI and both end-to-end suites.
+  current checks: the review by hand, the local gate, the nightly CI, the weekly CodeQL scan and
+  both end-to-end suites. It names the commands that have JSON output and the gateway as the one
+  setting the device suite may leave changed.
 
 ## [0.6.3] - 2026-12-24
 

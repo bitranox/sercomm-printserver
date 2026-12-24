@@ -29,14 +29,17 @@ The decisions were the human's:
   network stopped answering when it was probed harder;
 - the vendor's "ARP trick" for a device whose address is unknown, done natively through
   `ipscout` instead of calling `arp` or `netsh`;
-- JSON output for every command, the same envelope as their other tools;
+- JSON output for every device command and for `discover`, in the same envelope as their other
+  tools;
 - `print raw --verify`, which waits for the port to be free before and after a job, up to a
   timeout, instead of sending into a busy port;
 - `check`, which tells a wedged port from a busy one, and restarts the device only when asked to
   with `--reset --yes`, because a restart cuts off jobs on the other ports;
 - print jobs that are streamed instead of read into memory, whatever their size;
-- end-to-end tests against a real PS301, including moving it to another address and back,
-  under the rule that no test may endanger the device's firmware.
+- the second row of RAW ports (4010, 4020 and 4030), for firmware that opens only that row;
+- standalone programs for Linux and Windows, which need no Python on the machine;
+- end-to-end tests against a real PS301, including moving it to another address and back;
+- no firmware upload: neither the program nor a test writes firmware to a device.
 
 The code is always reviewed by hand. The human reviewed and corrected the work at each step; what
 ships is what they signed off on.
@@ -57,14 +60,20 @@ Besides the review by hand, the gate for a push or a release is `make test`, on 
 Windows: Ruff (lint and format), Pyright in strict mode, the import-linter layer contracts,
 Bandit, pip-audit, and Pytest with coverage, including the doctests in the source modules. CI
 repeats these checks every night, on Linux and Windows for every Python version from 3.10 to 3.15
-and on macOS for the newest. The protocol adapters are tested against small local servers that
-speak the device's dialect.
+and on macOS for the newest. It also builds the wheel, installs it in a clean environment and runs
+the Quickstart notebook. CodeQL scans the code once a week. The protocol adapters are tested
+against small local servers that speak the device's dialect.
 
 There are two end-to-end suites, and both use real hardware:
 
-- `tests/test_e2e_device.py` manages a real PS301: it reads and changes the configuration, moves
-  the device to another address and back, and restarts it. It saves the configuration first and
-  checks at the end that the device has it back.
+- `tests/test_e2e_device.py` manages a real PS301 through the library and the CLI. It finds the
+  device on the network, reads and changes the configuration, sets and clears the password,
+  stores an IP address, moves the device to another address and back, restarts it, and
+  checks how RAW and LPD jobs behave on an occupied and on a stuck port. It also resets the
+  device to factory settings and brings it back with the ARP trick and the saved configuration;
+  the ARP and factory-reset tests need root and are skipped without it. The suite
+  saves the configuration first and compares it at the end. Only the gateway may differ: it ends
+  at the value set for the test device.
 - `tests/test_e2e_printer.py` prints real jobs, over RAW and LPD, on a printer attached to the
   device.
 
