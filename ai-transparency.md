@@ -42,8 +42,7 @@ The decisions were the human's:
 - no firmware upload: neither the program nor a test writes firmware to a device.
 
 The code is always reviewed by hand. The human reviewed and corrected the work at each step; what
-ships is what they signed off on.
-Every commit went out under the human's name and authority, with no AI co-author line.
+ships is what they signed off on. Every commit went out under the human's name and authority.
 
 ## Where the AI was used
 
