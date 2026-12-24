@@ -6,6 +6,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-24
+
 ### Documentation
 
 - The README is short: why, uses, quick start. The command line reference moved to `docs/usage.md`
